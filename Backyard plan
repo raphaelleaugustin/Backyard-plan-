@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrailPlan — Backyard Ultra</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#e8ff47" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TrailPlan" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0e0f12; color: #f0f0f0; font-family: system-ui, sans-serif; padding-bottom: 60px; }
+
+```
+#header { position: sticky; top: 0; z-index: 100; background: rgba(14,15,18,0.97); border-bottom: 1px solid #2a2d38; padding: 12px 16px 10px; }
+#header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+#title { font-size: 20px; font-weight: 900; color: #e8ff47; }
+#title span { font-size: 11px; color: #6b7080; font-weight: 400; }
+#save-indicator { font-size: 10px; color: #4ade80; margin-left: 8px; }
+#reset-btn { background: none; border: 1px solid #2a2d38; color: #6b7080; font-size: 11px; padding: 4px 10px; border-radius: 20px; cursor: pointer; font-family: inherit; }
+
+#progress-bar-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+#progress-track { flex: 1; height: 5px; background: #2a2d38; border-radius: 10px; overflow: hidden; }
+#progress-fill { height: 100%; background: linear-gradient(90deg,#ff6b35,#e8ff47); border-radius: 10px; transition: width 0.5s; }
+#progress-pct { font-size: 12px; font-weight: 700; color: #e8ff47; }
+
+#tabs { display: flex; gap: 6px; overflow-x: auto; }
+.tab-btn { flex-shrink: 0; border: none; border-radius: 20px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.tab-btn.active { background: #e8ff47; color: #000; }
+.tab-btn.inactive { background: #1c1f28; color: #9ca3af; }
+
+#content { padding: 14px 13px 0; display: flex; flex-direction: column; gap: 10px; }
+
+.goal-banner { background: linear-gradient(135deg,#1a1f0a,#0d1a12); border: 1px solid rgba(232,255,71,0.3); border-radius: 14px; padding: 13px 16px; text-align: center; }
+.goal-title { font-size: 22px; font-weight: 900; color: #e8ff47; }
+.goal-sub { font-size: 12px; color: #6b7080; margin-top: 4px; }
+
+.week-card { background: #16181e; border-radius: 14px; border: 1px solid #2a2d38; overflow: hidden; transition: border-color 0.3s; }
+.week-card.done { border-color: #e8ff47; }
+.week-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; cursor: pointer; }
+.week-title { font-size: 17px; font-weight: 900; }
+.week-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; margin-left: 8px; }
+.week-badge.done { background: #e8ff47; color: #000; }
+.week-badge.pending { background: #1c1f28; color: #6b7080; }
+.week-dots { display: flex; align-items: center; gap: 4px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; }
+.dot.done { background: #e8ff47; }
+.dot.pending { background: #2a2d38; }
+.week-arrow { color: #6b7080; margin-left: 4px; }
+
+.week-body { padding: 0 11px 11px; display: flex; flex-direction: column; gap: 6px; }
+.week-tip { background: #1c1f28; border-radius: 8px; padding: 7px 11px; font-size: 12px; color: #9ca3af; font-style: italic; border-left: 2px solid #ff6b35; }
+
+.session { display: flex; align-items: center; gap: 10px; border-radius: 10px; padding: 11px 12px; cursor: pointer; border: 1.5px solid transparent; transition: all 0.2s; }
+.session.done { background: rgba(232,255,71,0.05); border-color: rgba(232,255,71,0.25); }
+.session.pending { background: #1c1f28; }
+.session-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.session-text { flex: 1; font-size: 13px; }
+.session-text.done { color: #6b7080; text-decoration: line-through; text-decoration-color: #6b7080; }
+.session-text.pending { color: #f0f0f0; }
+.check-circle { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #2a2d38; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.25s; }
+.check-circle.done { border-color: #e8ff47; background: #e8ff47; }
+.check-circle span { font-size: 11px; font-weight: 800; color: #000; }
+
+.strat-card { background: #16181e; border-radius: 14px; border: 1px solid #2a2d38; overflow: hidden; }
+.strat-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; cursor: pointer; }
+.strat-title { font-size: 16px; font-weight: 900; color: #ff6b35; }
+.strat-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+.strat-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #6b7080; margin-bottom: 5px; }
+.strat-item { font-size: 13px; padding: 7px 10px; background: #1c1f28; border-radius: 7px; color: #f0f0f0; margin-bottom: 4px; }
+.strat-item.warn { color: #fca5a5; border-left: 2px solid #f87171; }
+
+.section-header { border-radius: 14px; padding: 13px 15px; margin-bottom: 0; }
+.section-title { font-size: 17px; font-weight: 900; margin-bottom: 4px; }
+.section-sub { font-size: 12px; color: #6b7080; }
+
+.info-card { background: #16181e; border-radius: 14px; border: 1px solid #2a2d38; padding: 13px 14px; }
+.info-card-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.info-item { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
+.info-bullet { width: 4px; height: 4px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+.info-text { font-size: 13px; color: #d1d5db; line-height: 1.5; }
+
+.gold-box { background: #1a1f0a; border: 1px solid rgba(232,255,71,0.2); border-radius: 12px; padding: 12px 14px; }
+.gold-title { font-size: 12px; font-weight: 700; color: #e8ff47; margin-bottom: 6px; }
+.gold-item { font-size: 13px; color: #fef08a; margin-bottom: 4px; }
+
+.renfo-card { background: #16181e; border-radius: 12px; border: 1px solid #2a2d38; padding: 13px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.renfo-name { font-size: 14px; font-weight: 700; color: #f0f0f0; margin-bottom: 4px; }
+.renfo-why { font-size: 12px; color: #6b7080; }
+.renfo-sets { background: #1c1f28; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; color: #fb923c; flex-shrink: 0; }
+
+.rules-box { background: #1c0f0d; border: 1px solid rgba(251,146,60,0.2); border-radius: 12px; padding: 12px 14px; }
+.rules-title { font-size: 12px; font-weight: 700; color: #fb923c; margin-bottom: 6px; }
+.rules-item { font-size: 13px; color: #d1d5db; margin-bottom: 4px; }
+
+#toast { display: none; position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: #e8ff47; color: #000; font-size: 13px; font-weight: 700; padding: 10px 22px; border-radius: 30px; z-index: 200; white-space: nowrap; }
+```
+
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <div id="header-top">
+    <div id="title">TrailPlan <span>Backyard Ultra</span><span id="save-indicator"></span></div>
+    <button id="reset-btn" onclick="resetAll()">Reset</button>
+  </div>
+  <div id="progress-bar-wrap">
+    <div id="progress-track"><div id="progress-fill" style="width:0%"></div></div>
+    <div id="progress-pct">0%</div>
+  </div>
+  <div id="tabs"></div>
+</div>
+
+<div id="content"></div>
+<div id="toast"></div>
+
+<script>
+const PLAN = [
+  { week:1, label:"Base", sessions:[
+    {color:"#4ade80",text:"Footing — 1h facile (Z2)"},
+    {color:"#fb923c",text:"Cotes — 6x2 min + gainage 20 min"},
+    {color:"#60a5fa",text:"Sortie longue — 1h30 terrain varie"}
+  ]},
+  { week:2, label:"Base+", sessions:[
+    {color:"#4ade80",text:"Footing — 1h Z2"},
+    {color:"#fb923c",text:"Cotes — 7x2 min + squat bulgare 3x10"},
+    {color:"#60a5fa",text:"Sortie longue — 1h40"},
+    {color:"#c084fc",text:"(option) 45 min recup active"}
+  ]},
+  { week:3, label:"Endurance", tip:"Tester la nutrition sur la sortie longue", sessions:[
+    {color:"#4ade80",text:"Footing — 1h10 Z2"},
+    {color:"#fb923c",text:"Cotes — 8x2 min + fentes lestees 3x12"},
+    {color:"#60a5fa",text:"Sortie longue — 1h50 avec ravito toutes les 40 min"}
+  ]},
+  { week:4, label:"Specifique", tip:"Commencer a manger PENDANT les sorties — habitude cle", sessions:[
+    {color:"#4ade80",text:"Footing — 1h Z2"},
+    {color:"#fb923c",text:"Cotes longues — 4x5 min + renfo jambes 30 min"},
+    {color:"#f87171",text:"Samedi — 2h a allure cible"},
+    {color:"#f87171",text:"Dimanche — 1h footing sur jambes fatiguees"}
+  ]},
+  { week:5, label:"Specifique+", sessions:[
+    {color:"#4ade80",text:"Footing — 1h Z2"},
+    {color:"#fb923c",text:"Cotes longues — 5x5 min + gainage lateral"},
+    {color:"#f87171",text:"Samedi — 2h15 avec ravito teste"},
+    {color:"#f87171",text:"Dimanche — 1h recup active"}
+  ]},
+  { week:6, label:"Charge max", tip:"Semaine cle : accumuler la fatigue — c'est voulu !", sessions:[
+    {color:"#4ade80",text:"Footing — 1h Z2"},
+    {color:"#fb923c",text:"Cotes longues — 3x8 min + squat 3x15"},
+    {color:"#f87171",text:"Samedi — 2h30 avec nutrition complete"},
+    {color:"#f87171",text:"Dimanche — 1h10 (jambes lourdes = normal)"}
+  ]},
+  { week:7, label:"Simulation", tip:"Tout tester : allure, nutrition, routine boucle, materiel", sessions:[
+    {color:"#4ade80",text:"50 min facile Z2"},
+    {color:"#fb923c",text:"Cotes legeres — 5x2 min"},
+    {color:"#f87171",text:"Simulation — 3 boucles 6,7 km (depart chaque heure pile)"}
+  ]},
+  { week:8, label:"Grosse simu", tip:"Objectif : finir propre. Tester la nuit si possible.", sessions:[
+    {color:"#4ade80",text:"45 min facile"},
+    {color:"#fb923c",text:"Leger — 4x2 min"},
+    {color:"#f87171",text:"Simulation — 5 boucles (depart chaque heure)"}
+  ]},
+  { week:9, label:"Taper", tip:"Bien dormir, bien manger, faire confiance au travail accompli", sessions:[
+    {color:"#4ade80",text:"45 min facile"},
+    {color:"#4ade80",text:"40 min facile + 4 strides de 20 s"},
+    {color:"#4ade80",text:"Derniere sortie — 30 min tres cool"}
+  ]}
+];
+
+const NUTRITION = [
+  {phase:"Avant la course",color:"#4ade80",items:["Diner J-1 : pates, riz ou patate douce + proteines legeres","Matin J : petit-dej riche en glucides 2-3h avant le depart","Eviter fibres et graisses en exces la veille"]},
+  {phase:"Pendant (par boucle ~47 min)",color:"#4ade80",items:["300-500 ml d'eau minimum par boucle","40-60 g de glucides/h (barre, gel, banane, pain d'epices)","Alterner sucre et sale pour tenir sur la duree","A partir de la boucle 4-5 : vrai aliment (soupe, riz, pates)"]},
+  {phase:"Au ravito base de vie",color:"#4ade80",items:["Soupe chaude (sel + confort mental)","Riz au sucre ou polenta","Bananes, dattes, compote","Cafe ou the si fatigue (a doser)"]},
+  {phase:"Pendant la nuit",color:"#4ade80",items:["Aliments chauds et faciles a digerer","Eviter les gels froids — difficiles la nuit","Bouillon de legumes = allie de nuit"]}
+];
+
+const RENFO = [
+  {name:"Squat bulgare",sets:"3x10/jambe",why:"Force propulsive en montee"},
+  {name:"Fentes lestees",sets:"3x12/jambe",why:"Stabilite genou + cheville"},
+  {name:"Souleve de terre unilateral",sets:"3x10/jambe",why:"Excentriques pour les descentes"},
+  {name:"Gainage lateral",sets:"3x40s/cote",why:"Prevention hanche / ITB"},
+  {name:"Mollets excentriques",sets:"3x15 lents",why:"Resistance tendon d'Achille"},
+  {name:"Step-up leste",sets:"3x10/jambe",why:"Specifique montee trail"}
+];
+
+const RECUP = [
+  {moment:"Apres chaque seance",tips:["10 min de marche pour redescendre en douceur","Etirements 10-15 min (quadri, mollets, hanches)","Proteines dans les 30 min (yaourt, oeuf, shake)"]},
+  {moment:"Semaines de charge",tips:["Viser 8h de sommeil minimum","Bain froid ou douche froide sur les jambes","Automassage rouleau mousse (mollets, quadri, TFL)"]},
+  {moment:"Semaine de taper",tips:["Pas de seance intense apres la S8","Marche quotidienne legere pour rester active","Couper l'alcool 5 jours avant la course"]},
+  {moment:"Apres la course",tips:["Manger dans l'heure (glucides + proteines)","Pas de course pendant 2-3 semaines minimum","Natation ou velo leger la 1ere semaine"]}
+];
+
+const MATERIEL = [
+  {cat:"Chaussures",items:["Testees et rodees (jamais de neuf le jour J)","Drop adapte a la foulee","Paire de rechange a la base de vie"]},
+  {cat:"Vetements",items:["Tenue testee sans coutures irritantes","Couches superposees pour la nuit (coupe-vent)","Bonnet + gants pour la nuit"]},
+  {cat:"Hydratation",items:["Vest ou ceinture adapte","2 flasques min ou poche a eau","Electrolytes en tablettes ou poudre"]},
+  {cat:"Nutrition course",items:["Barres testees a l'entrainement","Gels (max 2-3/h) testes","Aliments solides pour la nuit (pain d'epices, dattes)"]},
+  {cat:"Nuit",items:["Frontale principale chargee et verifiee","Frontale de secours","Piles ou batteries de rechange"]},
+  {cat:"Sante",items:["Vaseline, compeed, bande cohesive","Anti-inflammatoire si prescrit","Batons de trail (optionnel)"]}
+];
+
+const TABS = ["Plan","Nutrition","Renfo","Recup","Materiel"];
+const ICONS = ["📅","🥗","💪","❤️","🎒"];
+const TOTAL = PLAN.reduce((a,w)=>a+w.sessions.length,0);
+
+let checked = JSON.parse(localStorage.getItem("trailplan_v1")||"{}");
+let openWeeks = {0:true};
+let currentTab = 0;
+let stratOpen = false;
+let toastTimer = null;
+
+function save() {
+  localStorage.setItem("trailplan_v1", JSON.stringify(checked));
+  const ind = document.getElementById("save-indicator");
+  ind.textContent = " 💾";
+  setTimeout(()=>{ ind.textContent=""; }, 1000);
+}
+
+function resetAll() {
+  if(!confirm("Remettre a zero ?")) return;
+  checked = {};
+  save();
+  render();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.style.display="none"; }, 2000);
+}
+
+function updateProgress() {
+  const done = Object.values(checked).filter(Boolean).length;
+  const pct = Math.round((done/TOTAL)*100);
+  document.getElementById("progress-fill").style.width = pct+"%";
+  document.getElementById("progress-pct").textContent = pct+"%";
+  const wrap = document.getElementById("progress-bar-wrap");
+  wrap.style.display = currentTab===0 ? "flex" : "none";
+}
+
+function renderTabs() {
+  const el = document.getElementById("tabs");
+  el.innerHTML = TABS.map((t,i)=>
+    `<button class="tab-btn ${i===currentTab?'active':'inactive'}" onclick="switchTab(${i})">${ICONS[i]} ${t}</button>`
+  ).join("");
+}
+
+function switchTab(i) {
+  currentTab = i;
+  renderTabs();
+  updateProgress();
+  renderContent();
+}
+
+function toggleWeek(wi) {
+  openWeeks[wi] = !openWeeks[wi];
+  renderContent();
+}
+
+function toggleSession(wi, si) {
+  const key = wi+"_"+si;
+  checked[key] = !checked[key];
+  save();
+  const allDone = PLAN[wi].sessions.every((_,i)=>checked[wi+"_"+i]);
+  showToast(allDone ? "Semaine "+PLAN[wi].week+" complete !" : "Seance validee !");
+  updateProgress();
+  renderContent();
+}
+
+function toggleStrat() {
+  stratOpen = !stratOpen;
+  renderContent();
+}
+
+function renderContent() {
+  const el = document.getElementById("content");
+  if(currentTab===0) el.innerHTML = renderPlan();
+  else if(currentTab===1) el.innerHTML = renderNutrition();
+  else if(currentTab===2) el.innerHTML = renderRenfo();
+  else if(currentTab===3) el.innerHTML = renderRecup();
+  else if(currentTab===4) el.innerHTML = renderMateriel();
+}
+
+function renderPlan() {
+  let h = `<div class="goal-banner"><div class="goal-title">OBJECTIF : 12-15 BOUCLES</div><div class="goal-sub">6,706 km / boucle — allure cible ~47 min</div></div>`;
+  PLAN.forEach((week,wi)=>{
+    const allDone = week.sessions.every((_,si)=>checked[wi+"_"+si]);
+    const isOpen = !!openWeeks[wi];
+    h += `<div class="week-card ${allDone?'done':''}">
+      <div class="week-header" onclick="toggleWeek(${wi})">
+        <div style="display:flex;align-items:center">
+          <div class="week-title">Semaine ${week.week}</div>
+          <div class="week-badge ${allDone?'done':'pending'}">${allDone?'OK':week.label}</div>
+        </div>
+        <div class="week-dots">
+          ${week.sessions.map((_,si)=>`<div class="dot ${checked[wi+'_'+si]?'done':'pending'}"></div>`).join('')}
+          <span class="week-arrow">${isOpen?'▴':'▾'}</span>
+        </div>
+      </div>`;
+    if(isOpen) {
+      h += `<div class="week-body">`;
+      if(week.tip) h += `<div class="week-tip">${week.tip}</div>`;
+      week.sessions.forEach((s,si)=>{
+        const isDone = !!checked[wi+"_"+si];
+        h += `<div class="session ${isDone?'done':'pending'}" onclick="toggleSession(${wi},${si})">
+          <div class="session-dot" style="background:${s.color}"></div>
+          <div class="session-text ${isDone?'done':'pending'}">${s.text}</div>
+          <div class="check-circle ${isDone?'done':''}">${isDone?'<span>✓</span>':''}</div>
+        </div>`;
+      });
+      h += `</div>`;
+    }
+    h += `</div>`;
+  });
+
+  const strat = [
+    {label:"Allure cible",items:["1 boucle en ~47 min","Ne jamais depasser 50 min"],warn:false},
+    {label:"Routine boucle",items:["Boire des le retour","Manger dans les 5 min","S'asseoir mais pas trop longtemps","Repartir 5 min avant le top"],warn:false},
+    {label:"Mental",items:["Ne jamais compter les boucles restantes","Phrase cle : Je fais juste celle-la","La nuit est la vraie course — s'y preparer"],warn:false},
+    {label:"Erreurs a eviter",items:["Partir trop vite (erreur n°1 du Backyard)","Attendre d'avoir faim pour manger","Zapper la marche en montee","Tester du materiel le jour J"],warn:true}
+  ];
+  h += `<div class="strat-card">
+    <div class="strat-header" onclick="toggleStrat()">
+      <div class="strat-title">Strategie Course</div>
+      <span style="color:#6b7080">${stratOpen?'▴':'▾'}</span>
+    </div>`;
+  if(stratOpen) {
+    h += `<div class="strat-body">`;
+    strat.forEach(s=>{
+      h += `<div><div class="strat-label">${s.label}</div>`;
+      s.items.forEach(item=>{ h += `<div class="strat-item ${s.warn?'warn':''}">${item}</div>`; });
+      h += `</div>`;
+    });
+    h += `</div>`;
+  }
+  h += `</div>`;
+  return h;
+}
+
+function renderNutrition() {
+  let h = `<div class="section-header info-card" style="border:1px solid rgba(74,222,128,0.3)">
+    <div class="section-title" style="color:#4ade80">Plan Nutrition</div>
+    <div class="section-sub">Objectif : 40-60 g de glucides/heure</div>
+  </div>`;
+  NUTRITION.forEach(n=>{
+    h += `<div class="info-card"><div class="info-card-title" style="color:#4ade80">${n.phase}</div>`;
+    n.items.forEach(item=>{ h += `<div class="info-item"><div class="info-bullet" style="background:#4ade80"></div><div class="info-text">${item}</div></div>`; });
+    h += `</div>`;
+  });
+  h += `<div class="gold-box"><div class="gold-title">Regles d'or</div>
+    <div class="gold-item">→ Ne jamais attendre d'avoir faim pour manger</div>
+    <div class="gold-item">→ Ne jamais attendre d'avoir soif pour boire</div>
+    <div class="gold-item">→ Tout tester a l'entrainement — aucune nouveaute le jour J</div>
+  </div>`;
+  return h;
+}
+
+function renderRenfo() {
+  let h = `<div class="section-header info-card" style="border:1px solid rgba(251,146,60,0.3)">
+    <div class="section-title" style="color:#fb923c">Renforcement Musculaire</div>
+    <div class="section-sub">2x/semaine — 25-30 min — apres les footings</div>
+  </div>`;
+  RENFO.forEach(ex=>{
+    h += `<div class="renfo-card"><div><div class="renfo-name">${ex.name}</div><div class="renfo-why">${ex.why}</div></div><div class="renfo-sets">${ex.sets}</div></div>`;
+  });
+  h += `<div class="rules-box"><div class="rules-title">Regles</div>
+    <div class="rules-item">→ Arreter le renfo 10 jours avant la course</div>
+    <div class="rules-item">→ Privilegier la qualite a la quantite</div>
+    <div class="rules-item">→ Douleur articulaire → stop</div>
+  </div>`;
+  return h;
+}
+
+function renderRecup() {
+  let h = `<div class="section-header info-card" style="border:1px solid rgba(96,165,250,0.3)">
+    <div class="section-title" style="color:#60a5fa">Recuperation</div>
+    <div class="section-sub">C'est pendant la recup que la progression se fait</div>
+  </div>`;
+  RECUP.forEach(r=>{
+    h += `<div class="info-card"><div class="info-card-title" style="color:#60a5fa">${r.moment}</div>`;
+    r.tips.forEach(tip=>{ h += `<div class="info-item"><div class="info-bullet" style="background:#60a5fa"></div><div class="info-text">${tip}</div></div>`; });
+    h += `</div>`;
+  });
+  return h;
+}
+
+function renderMateriel() {
+  let h = `<div class="section-header info-card" style="border:1px solid rgba(192,132,252,0.3)">
+    <div class="section-title" style="color:#c084fc">Checklist Materiel</div>
+    <div class="section-sub">Tout tester AVANT la course — aucune surprise</div>
+  </div>`;
+  MATERIEL.forEach(cat=>{
+    h += `<div class="info-card"><div class="info-card-title" style="color:#c084fc">${cat.cat}</div>`;
+    cat.items.forEach(item=>{ h += `<div class="info-item"><div class="info-bullet" style="background:#c084fc"></div><div class="info-text">${item}</div></div>`; });
+    h += `</div>`;
+  });
+  return h;
+}
+
+function init() {
+  renderTabs();
+  updateProgress();
+  renderContent();
+}
+
+if("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+
+init();
+</script>
+
+</body>
+</html>
